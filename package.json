@@ -1,10 +1,19 @@
 {
-  "name": "first-sticks",
+  "name": "rums",
+  "version": "2.0.0",
   "private": true,
-  "description": "Beginner drumming site with the 40 PAS rudiments. The site is plain HTML and JavaScript in site/; there is no build step.",
+  "type": "module",
+  "description": "Rums: the 40 PAS drum rudiments with synchronized notation, sound and pad animation, a practice metronome, and the First Sticks beginner course. Static site, no build-time framework.",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "check": "node tests/check.mjs && node tests/browser.mjs",
-    "check:data": "node tests/check.mjs",
-    "check:browser": "node tests/browser.mjs"
+    "dev": "node scripts/serve.mjs site",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs dist --base /rums/",
+    "test:browser": "node tests/browser/run.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run test:browser"
   }
 }
