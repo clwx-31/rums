@@ -1,0 +1,10 @@
+{
+  "name": "first-sticks",
+  "private": true,
+  "description": "Beginner drumming site with the 40 PAS rudiments. The site is plain HTML and JavaScript in site/; there is no build step.",
+  "scripts": {
+    "check": "node tests/check.mjs && node tests/browser.mjs",
+    "check:data": "node tests/check.mjs",
+    "check:browser": "node tests/browser.mjs"
+  }
+}
