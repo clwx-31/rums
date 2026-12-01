@@ -394,6 +394,38 @@ try {
     ok(await noOverflow(), 'no overflow');
   });
 
+  await section('Fills, Grooves, and Pieces: Everlong intro', async () => {
+    await p.goto(BASE);
+    ok(await p.js('return [...document.querySelectorAll(".mainnav a")].map(a => a.textContent).includes("Fills, Grooves, and Pieces")'), 'tab in the main navigation');
+    await p.click('.mainnav a[data-nav="pieces"]');
+    await sleep(200);
+    ok(await p.js('return document.querySelector("h1").textContent') === 'Fills, Grooves, and Pieces', 'section page');
+    ok(await p.js('return document.querySelectorAll(".cards .card").length') === 1, 'one piece listed');
+    await p.click('.cards .card a');
+    await sleep(200);
+    ok(await p.js('return document.title') === 'Everlong intro (drums) · Rums', 'piece title');
+    ok(await p.js('return document.querySelectorAll(".pg-sec").length') === 5, 'five intro sections');
+    ok(await p.js('return document.querySelectorAll(".pg-sec[data-sec=\\"1\\"] .pg-c.acc").length') === 2, 'accents on 2 and 4');
+    // Play the build-up from bar 12 with no count-in and check the grid follows the music.
+    await p.click('[data-range="2-4"]');
+    await p.click('#pc-ci [data-v="0"]');
+    await setNum('#pc-tempo input[type=number]', 160);
+    await p.click('#pc-play');
+    ok(await waitFor(`${D}.transport.owner === 'piece-everlong-intro'`), 'plays');
+    ok(await waitFor('document.querySelector(".pg-sec.on")?.dataset.sec === "2"', 3000), 'highlights bars 12–13 first');
+    ok(await waitFor('document.querySelector(".pg-sec.on")?.dataset.sec === "3"', 5000), 'moves on to the snare pickup');
+    const voices = await p.js(`return [...new Set(${D}.transport.run.planned.filter(e => e.type === 'note').map(e => e.ev.voice))].sort().join()`);
+    ok(/hh/.test(voices) && /k/.test(voices), `kit voices scheduled (${voices})`);
+    ok(await waitFor('document.querySelector(".pg-sec.on")?.dataset.sec === "2"', 5000), 'loops back to bar 12');
+    await p.key(' ', 'Space', { vk: 32 });
+    ok(!(await p.js(`return ${D}.transport.playing`)), 'Space stops');
+    await p.click('#pc-ramp');
+    ok(await p.js('return document.querySelector("#pc-trainer [aria-pressed=true]").dataset.kind') === 'ramp', 'ramp preset');
+    await p.viewport(390, 844, true);
+    ok(await noOverflow(), 'no page overflow on a phone');
+    await p.viewport(1280, 900);
+  });
+
   await section('mobile layout, tap targets and reduced motion', async () => {
     await p.viewport(390, 844, true);
     for (const h of ['#/', '#/rudiments', '#/rudiments/triple-ratamacue', '#/metronome', '#/practice', '#/basics', '#/help']) {

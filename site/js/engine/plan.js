@@ -19,6 +19,7 @@
  * @property {number} [dur]        ticks the stroke may ring (buzz length)
  * @property {PhysicalStroke} [stroke]
  * @property {number} [col]        visual column (simple tools)
+ * @property {number} [vel]        loudness multiplier 0..1 for kit voices (default 1)
  * @property {number} [gapTicks]   filled in by the plan: ticks back to the previous main stroke in the loop
  */
 

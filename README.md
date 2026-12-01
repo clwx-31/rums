@@ -23,6 +23,9 @@ It is a static site (plain HTML, CSS and JavaScript modules, no framework, no se
 - **Tempo trainer:** in a lesson’s *Practice options* or on the *Metronome* page, choose *Gradual ramp*
   (start, target, step, every N bars or phrase repeats) or *Open–close–open* (up to a peak and back).
   *Gap click* silences some bars while the beat keeps counting.
+- **Fills, Grooves, and Pieces:** kit parts broken down bar by bar on a 16th-note grid that follows
+  the music. It currently has the intro of *Everlong* (Foo Fighters): drums only, synthesized, with a
+  ramp from 80 to the record's 158 BPM. The song's recording, guitar part and lyrics are not included.
 - **Practice session:** queue rudiments with a tempo and a minutes or repeats goal, or load the beginner
   session. Each item starts with a one-bar count-in. Only time with the player running and the page
   visible counts.
@@ -94,6 +97,9 @@ requests are checked but never published. Pages is configured to deploy from Git
   interpretation decisions (meters, beat units, roll expansion, buzz pulse, grace timing).
 - Technique background: Vic Firth’s multiple bounce roll material (hand pulse varies with tempo) and the
   PAS article on the naming of Lesson 25, both linked from the verification document.
+- The *Everlong* intro guide is Rums' own description of the drum part, cross-checked against a
+  beginner lesson (Beat Note), Drumeo (tempo) and several user-submitted drum tabs; sources are listed
+  on its page. No transcription is copied.
 - Sounds are synthesized in the browser by `site/js/audio/voices.js` (seeded noise and oscillators).
   No samples or recordings are used.
 - Fonts (self-hosted in `site/fonts/`): Barlow and Barlow Condensed (© The Barlow Project Authors) and

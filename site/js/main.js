@@ -12,6 +12,7 @@ import { mountMetronome } from './ui/metronome.js';
 import { mountPractice } from './ui/practice.js';
 import { mountBasics } from './ui/basics.js';
 import { mountHome, mountHelp, mountNotFound } from './ui/pages.js';
+import { mountPieces, mountPiece, BY_PIECE } from './ui/pieces.js';
 
 const view = /** @type {HTMLElement} */ (document.getElementById('view'));
 /** @type {() => void} */
@@ -55,6 +56,8 @@ function route() {
   if (parts.length === 0 || (parts[0] === 'start-here' && parts.length === 1)) { cleanup = mountHome(view, parts[0]); nav = 'home'; section = parts[0] || ''; }
   else if (parts[0] === 'rudiments' && parts.length === 1) { cleanup = mountLibrary(view, query); nav = 'rudiments'; }
   else if (parts[0] === 'rudiments' && parts.length === 2 && BY_ID.has(parts[1])) { cleanup = mountLesson(view, /** @type {any} */ (BY_ID.get(parts[1]))); nav = 'rudiments'; }
+  else if (parts[0] === 'pieces' && parts.length === 1) { cleanup = mountPieces(view); nav = 'pieces'; }
+  else if (parts[0] === 'pieces' && parts.length === 2 && BY_PIECE.has(parts[1])) { cleanup = mountPiece(view, /** @type {any} */ (BY_PIECE.get(parts[1]))); nav = 'pieces'; }
   else if (parts[0] === 'metronome' && parts.length === 1) { cleanup = mountMetronome(view); nav = 'metronome'; }
   else if (parts[0] === 'practice' && parts.length === 1) { cleanup = mountPractice(view, query); nav = 'practice'; }
   else if (parts[0] === 'basics' && (parts.length === 1 || (parts.length === 2 && BASICS.includes(parts[1])))) { section = parts[1] || ''; cleanup = mountBasics(view, section); nav = 'basics'; }

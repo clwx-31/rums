@@ -186,7 +186,8 @@ export class AudioEngine {
     const lvl = ev.level || 'tap';
     if (ev.voice) {
       const k = ev.voice === 'sn' ? v.snare[lvl][0] : v.kit[ev.voice];
-      if (k) this.play(r, k, e.attack, ev.voice === 'sn' ? LEVEL_GAIN[lvl] : (lvl === 'grace' ? 0.25 : lvl === 'tap' ? 0.6 : 1), out);
+      const vel = typeof ev.vel === 'number' ? Math.max(0, Math.min(1, ev.vel)) : 1;
+      if (k) this.play(r, k, e.attack, (ev.voice === 'sn' ? LEVEL_GAIN[lvl] : (lvl === 'grace' ? 0.25 : lvl === 'tap' ? 0.6 : 1)) * vel, out);
       return;
     }
     const set = this.mix.demoSound === 'snare' ? v.snare : v.pad;

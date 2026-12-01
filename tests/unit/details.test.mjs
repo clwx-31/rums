@@ -62,3 +62,34 @@ test('docs/content-verification.md is up to date with the data', async () => {
   const onDisk = readFileSync(new URL('../../docs/content-verification.md', import.meta.url), 'utf8');
   assert.equal(onDisk, verificationDoc(), 'run npm run docs');
 });
+
+test('Everlong intro: structure checked against the transcriptions', async () => {
+  const { BY_PIECE, pieceTrack } = await import('../../site/js/data/pieces.js');
+  const p = BY_PIECE.get('everlong-intro');
+  assert.equal(p.recordBpm, 158);
+  assert.equal(p.meter, '4/4');
+  const { track, sectionBars } = pieceTrack(p);
+  assert.deepEqual(sectionBars, [{ start: 0, end: 7 }, { start: 7, end: 11 }, { start: 11, end: 13 }, { start: 13, end: 14 }, { start: 14, end: 15 }]);
+  assert.equal(track.length, 15 * 3840);
+  const at = (bar, slot) => bar * 3840 + slot * 240;
+  const ev = v => track.events.filter(e => e.voice === v);
+  // Bars 1-7: nothing at all.
+  assert.ok(track.events.every(e => e.tick >= at(7, 0)));
+  // Hi-hat 16ths in bars 8-13 (16 per bar) and bar 14 up to "4 e" (14 notes).
+  assert.equal(ev('hh').length, 6 * 16 + 14);
+  assert.ok(!ev('hh').some(e => e.tick === at(13, 14) || e.tick === at(13, 15)), 'hi-hat stops for the pickup');
+  // Accents on beats 2 and 4 in bars 8-11 only, all on the right hand.
+  const acc = ev('hh').filter(e => e.level === 'accent');
+  assert.deepEqual(acc.map(e => e.tick), [7, 8, 9, 10].flatMap(b => [at(b, 4), at(b, 12)]));
+  assert.ok(acc.every(e => e.hand === 'R'));
+  // Alternating hands on the hi-hat.
+  assert.ok(ev('hh').every(e => e.hand === ((e.tick / 240) % 2 === 0 ? 'R' : 'L')));
+  // Gets louder through bars 8-11.
+  const v8 = ev('hh').find(e => e.tick === at(7, 0)).vel, v11 = ev('hh').find(e => e.tick === at(10, 15)).vel;
+  assert.ok(v8 < 0.4 && v11 === 1);
+  // Kick on 2 and 4 in bars 12-14, then with the crash on the landing.
+  assert.deepEqual(ev('k').map(e => e.tick), [11, 12, 13].flatMap(b => [at(b, 4), at(b, 12)]).concat([at(14, 0)]));
+  // Snare pickup: "4 &" right, "4 a" left.
+  assert.deepEqual(ev('sn').map(e => [e.tick, e.hand]), [[at(13, 14), 'R'], [at(13, 15), 'L']]);
+  assert.deepEqual(ev('cr').map(e => [e.tick, e.hand]), [[at(14, 0), 'R']]);
+});
