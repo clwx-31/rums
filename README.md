@@ -7,6 +7,8 @@ timing engine. There is also a standalone metronome and a daily practice queue.
 
 It is a static site (plain HTML, CSS and JavaScript modules, no framework, no server, no accounts).
 
+**Live site:** <https://clwx-31.github.io/rums/> (deployed from `main` by GitHub Actions).
+
 ## Using it
 
 - **Find a rudiment:** open *Rudiments*, search by name, number or nickname (“24”, “buzz roll”,
