@@ -283,9 +283,9 @@ export function validateProgram(p) {
  * @param {TrackEvent[]} evs @param {number} start @param {number} len @param {boolean} loop
  */
 function withGaps(evs, start, len, loop) {
-  const mains = evs.filter(e => !(e.graceRank > 0));
+  const mains = evs.filter(e => !((e.graceRank || 0) > 0));
   return evs.map(e => {
-    if (!(e.graceRank > 0)) return e;
+    if (!((e.graceRank || 0) > 0)) return e;
     const before = mains.filter(m => m.tick < e.tick);
     let gap;
     if (before.length) gap = e.tick - before[before.length - 1].tick;

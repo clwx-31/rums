@@ -37,11 +37,10 @@ for (const [a, b] of swaps) {
 }
 html = html.replace('<meta name="theme-color"', `<meta name="rums-version" content="${version}">\n<meta name="theme-color"`);
 writeFileSync(join(out, 'index.html'), html);
-writeFileSync(join(out, '.nojekyll'), '');
 
 // Sanity: nothing outside the intended files, and no source maps or dotfiles from the tree.
 const shipped = files(out).map(f => relative(out, f));
-const unexpected = shipped.filter(f => !(f === 'index.html' || f === '404.html' || f === 'favicon.svg' || f === '.nojekyll' || f.startsWith(`${assets}/`)));
+const unexpected = shipped.filter(f => !(f === 'index.html' || f === '404.html' || f === 'favicon.svg' || f.startsWith(`${assets}/`)));
 if (unexpected.length) { console.error('Unexpected files in dist:', unexpected); process.exit(1); }
 if (!existsSync(join(out, assets, 'js/main.js'))) { console.error('main.js missing from build'); process.exit(1); }
 const bytes = files(out).reduce((s, f) => s + statSync(f).size, 0);

@@ -155,6 +155,7 @@ export class Store {
   }
 
   load() {
+    /** @type {any} */
     let raw = null;
     try { const s = this.storage && this.storage.getItem(KEY); raw = s ? JSON.parse(s) : null; }
     catch (e) { this.problems.push('saved data was unreadable and has been reset'); }

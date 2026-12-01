@@ -90,6 +90,8 @@ export class Player {
           <button type="button" class="tbtn sq" data-act="stop" aria-label="Stop and return to the start">${ICONS.stop}</button>
         </div>
         <div data-slot="tempo"></div>
+      </div>
+      <div class="p-setup">
         ${segHTML('Starting lead', [['R', 'Right'], ['L', 'Left']], this.lead, `${id}-lead`)}
         ${segHTML('Sound', [['both', 'Demo + click'], ['demo', 'Demo only'], ['click', 'Click only']], this.mode, `${id}-mode`)}
       </div>
@@ -103,14 +105,12 @@ export class Player {
         <span>${esc(meterText(r))}</span>
       </div>
       <div class="p-view">
-        <div class="p-score">
-          <div class="nota" id="${id}-nota" tabindex="0" role="region" aria-label="Notation for ${esc(r.name)}. Scroll sideways if it does not fit."></div>
-          <div class="strip-wrap">
-            <span class="lab">What you play: every stroke, in order</span>
-            <div class="strip" id="${id}-strip" role="list" aria-label="Every physical stroke"></div>
-            <p class="p-explain" id="${id}-explain"></p>
-            <p class="p-explain" id="${id}-leadnote"></p>
-          </div>
+        <div class="nota" id="${id}-nota" tabindex="0" role="region" aria-label="Notation for ${esc(r.name)}. Scroll sideways if it does not fit."></div>
+        <div class="strip-wrap">
+          <span class="lab">What you play: every stroke, in order</span>
+          <div class="strip" id="${id}-strip" role="list" aria-label="Every physical stroke"></div>
+          <p class="p-explain" id="${id}-explain"></p>
+          <p class="p-explain" id="${id}-leadnote"></p>
         </div>
         <div class="p-side">
           <div id="${id}-pad"></div>

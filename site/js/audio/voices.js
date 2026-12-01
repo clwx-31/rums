@@ -123,7 +123,9 @@ function kit(/** @type {BaseAudioContext} */ ctx, /** @type {string} */ v) {
  */
 export function createVoices(ctx) {
   /** @type {Record<string, AudioBuffer[]>} */
-  const padB = { grace: [], tap: [], accent: [] }, snB = { grace: [], tap: [], accent: [] };
+  const padB = { grace: [], tap: [], accent: [] };
+  /** @type {Record<string, AudioBuffer[]>} */
+  const snB = { grace: [], tap: [], accent: [] };
   for (const lvl of /** @type {const} */ (['grace', 'tap', 'accent'])) {
     for (let k = 0; k < 3; k++) { padB[lvl].push(pad(ctx, lvl, 101 + k * 17 + lvl.length)); snB[lvl].push(snare(ctx, lvl, 301 + k * 13 + lvl.length)); }
   }
