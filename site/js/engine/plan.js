@@ -88,7 +88,7 @@ export class Plan {
     this.meter = spec.meter;
     const tr = spec.track;
     this.track = tr;
-    this.passes = tr ? (spec.loop === false ? 1 : Math.max(1, spec.passes || Infinity)) : Infinity;
+    this.passes = tr ? Math.max(1, spec.passes ?? (spec.loop === false ? 1 : Infinity)) : Infinity;
     this.loop = this.passes > 1;
     this.loopStart = tr ? (spec.loopStart ?? 0) : 0;
     this.loopEnd = tr ? (spec.loopEnd ?? tr.length) : Infinity;

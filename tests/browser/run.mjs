@@ -195,14 +195,14 @@ try {
     await p.goto(`${BASE}#/rudiments/single-paradiddle`);
     await p.js('document.querySelectorAll(".p-more details").forEach(d => d.open = true)');
     await p.click('[id$="-kind"] [data-kind="oco"]');
-    await setNum('[id$="-start"]', 100);
-    await setNum('[id$="-target"]', 90);
-    ok(/faster than the starting tempo/.test(await p.js('return document.querySelector("[id$=-target-e]").textContent')), 'invalid trainer explained beside the field');
+    await setNum('[id^="trn-"][id$="-start"]', 100);
+    await setNum('[id^="trn-"][id$="-target"]', 90);
+    ok(/faster than the starting tempo/.test(await p.js('return document.querySelector("[id^=trn-][id$=-target-e]").textContent')), 'invalid trainer explained beside the field');
     await p.click('[data-act="play"]');
     ok(!(await p.js(`return ${D}.transport.playing`)), 'invalid trainer does not start');
-    await setNum('[id$="-target"]', 140);
-    await setNum('[id$="-step"]', 20);
-    await setNum('[id$="-every"]', 1);
+    await setNum('[id^="trn-"][id$="-target"]', 140);
+    await setNum('[id^="trn-"][id$="-step"]', 20);
+    await setNum('[id^="trn-"][id$="-every"]', 1);
     await p.click('[data-act="play"]');
     ok(await waitFor(`${D}.transport.playing`), 'trainer run starts');
     ok(await p.js(`return ${D}.transport.run.plan.spec.program.kind`) === 'oco', 'open-close-open program');
@@ -227,6 +227,27 @@ try {
     await p.key('l', 'KeyL', { vk: 76 });
     await p.key('ArrowRight', 'ArrowRight', { vk: 39 });
     ok(/Stroke 1 of/.test(await p.js('return document.querySelector("[id$=-step]").textContent')), 'arrow steps');
+  });
+
+  await section('loop switched off mid-run finishes the current pass; open-close-open ends by itself', async () => {
+    await p.goto(`${BASE}#/rudiments/five-stroke-roll`);
+    await p.click('[id$="-ci"] [data-v="0"]');
+    await setNum('.tempo input[type=number]', 200);
+    await p.click('[data-act="play"]');
+    await sleep(900);
+    await p.js('document.querySelector("[id$=-loop]").click()');
+    ok(await waitFor(`!${D}.transport.playing`, 3000), 'stops after the pass in progress');
+    ok(await p.js('return document.querySelector("[id$=-state]").textContent') === 'Finished', 'reports Finished');
+    await p.js('document.querySelector("[id$=-loop]").click()');
+    await p.js('document.querySelectorAll(".p-more details").forEach(d => d.open = true)');
+    await p.click('[id$="-kind"] [data-kind="oco"]');
+    await setNum('[id^="trn-"][id$="-start"]', 240); await setNum('[id^="trn-"][id$="-target"]', 260);
+    await setNum('[id^="trn-"][id$="-step"]', 20); await setNum('[id^="trn-"][id$="-every"]', 1);
+    await p.click('[data-act="play"]');
+    ok(await waitFor(`!${D}.transport.playing`, 6000), 'open-close-open run ends');
+    ok(await p.js('return document.querySelector("[id$=-state]").textContent') === 'Finished', 'trainer finished');
+    ok(await p.js('return document.querySelector(".tempo input[type=number]").value') === '200', 'tempo box returns to the chosen tempo');
+    await p.click('[id$="-kind"] [data-kind="off"]');
   });
 
   await section('hidden tab pauses; audio stays silent after leaving a page', async () => {
@@ -270,7 +291,7 @@ try {
     await p.click('[id$="-play"]');
     await p.js('document.querySelectorAll("details").forEach(d => d.open = true)');
     await p.click('[id$="-kind"] [data-kind="ramp"]');
-    await setNum('[id$="-start"]', 100); await setNum('[id$="-target"]', 120); await setNum('[id$="-step"]', 10); await setNum('[id$="-every"]', 1);
+    await setNum('[id^="trn-"][id$="-start"]', 100); await setNum('[id^="trn-"][id$="-target"]', 120); await setNum('[id^="trn-"][id$="-step"]', 10); await setNum('[id^="trn-"][id$="-every"]', 1);
     await p.js('const g=document.querySelector("[id$=-gap]"); g.click()');
     await p.click('[id$="-play"]');
     await sleep(3500);

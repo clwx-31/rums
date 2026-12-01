@@ -207,6 +207,8 @@ export class Transport {
     let guard = 0;
     while (!r.ended && r.map.timeAt(r.cursor) <= now + this.planAhead && guard++ < 1000) {
       const u0 = r.cursor, u1 = u0 + W;
+      // A refreshed plan may end before the point already reached: finish at this boundary.
+      if (plan.endU < u0) { this.addPlanned(r, { u: u0, type: 'end' }); r.ended = true; break; }
       // Tempo-program boundaries inside this window come first.
       let stopAt = Infinity;
       for (const ch of plan.programChanges(u0, u1)) {

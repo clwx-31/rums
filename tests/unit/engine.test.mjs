@@ -405,3 +405,16 @@ test('click ladder and muted beats', () => {
   assert.deepEqual(perBar, [3, 7, 15, 31]);
   assert.ok(!c.some(e => e.beat === 1 && e.slot === 0));
 });
+
+test('a refreshed plan whose end has already passed still ends cleanly', () => {
+  const r = BY_ID.get('flam-tap');
+  const { tr, scheduled, advance } = rig();
+  const mk = passes => new Plan({ meter: r.meterInfo, track: rudimentTrack(r.compiled('R')), click: click(), passes });
+  tr.start(mk(Infinity), 120);
+  advance(3.3); // in pass 3
+  tr.refresh(mk(1));
+  advance(3);
+  assert.equal(tr.playing, false, 'run ended instead of continuing silently');
+  const notes = notesOf(scheduled);
+  assert.ok(Math.max(...notes.map(e => e.cycle)) <= 3);
+});

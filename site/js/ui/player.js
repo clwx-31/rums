@@ -260,8 +260,10 @@ export class Player {
     this.loop = on;
     if (this.status === 'playing' && transport.owner === this.owner && transport.run) {
       // Let the pass that is playing finish instead of cutting it off.
-      const vt = transport.visualNow();
-      const cur = transport.run.plan.cycleAt(Math.max(0, transport.positionAt(vt) || 0));
+      // The pass holding the last note already sent to audio is allowed to finish.
+      const run = transport.run;
+      const heard = Math.max(0, transport.positionAt(transport.visualNow()) || 0, Number.isFinite(run.committedU) ? run.committedU : 0);
+      const cur = run.plan.cycleAt(heard);
       transport.refresh(this.plan(transport.run.plan.startAt, transport.run.plan.countIn / this.meter.barTicks, on ? undefined : cur + 1));
     }
   }
