@@ -373,3 +373,35 @@ test('tempo map conversion is exact and invertible', () => {
   assert.equal(m.timeAt(1920), 8.5);
   assert.ok(Math.abs(m.uAt(8.25) - 1440) < 1e-9);
 });
+
+test('a run can end after a set number of passes (repetition goals)', () => {
+  const r = BY_ID.get('flam-tap');
+  const { tr, scheduled, advance } = rig();
+  tr.start(new Plan({ meter: r.meterInfo, track: rudimentTrack(r.compiled('R')), click: click(), passes: 3, countInBars: 1 }), 120);
+  advance(8);
+  const notes = notesOf(scheduled);
+  assert.equal(notes.length, 3 * r.compiled('R').strokes.length);
+  assert.equal(tr.playing, false);
+  // Swapping in a plan that ends sooner lets the current pass finish (loop switched off mid-run).
+  const { tr: t2, scheduled: s2, advance: a2 } = rig();
+  const mk = passes => new Plan({ meter: r.meterInfo, track: rudimentTrack(r.compiled('R')), click: click(), passes });
+  t2.start(mk(Infinity), 120);
+  a2(1.3); // inside pass 1 (each pass is 1 s at 120 BPM)
+  t2.refresh(mk(2));
+  a2(4);
+  const n2 = notesOf(s2);
+  assert.equal(Math.max(...n2.map(e => e.cycle)), 1);
+  assert.equal(n2.length, 2 * r.compiled('R').strokes.length);
+  assert.equal(t2.playing, false);
+});
+
+test('click ladder and muted beats', () => {
+  const { tr, scheduled, advance } = rig();
+  tr.start(new Plan({ meter: meter('4/4'), track: null, click: click({ ladder: true, beats: ['accent', 'mute', 'normal', 'normal'] }) }), 60);
+  advance(17);
+  const c = clicksOf(scheduled);
+  const perBar = [0, 1, 2, 3].map(b => c.filter(e => e.bar === b).length);
+  // Bar 1 quarters (beat 2 muted), bar 2 eighths, bar 3 sixteenths, bar 4 32nds.
+  assert.deepEqual(perBar, [3, 7, 15, 31]);
+  assert.ok(!c.some(e => e.beat === 1 && e.slot === 0));
+});

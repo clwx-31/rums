@@ -112,7 +112,10 @@ export class AudioEngine {
   /* ---------- clock ---------- */
   get clock() {
     return {
-      now: () => (this.ctx ? this.ctx.currentTime : (performance.now() - this.fallbackStart) / 1000),
+      // The audio clock only while audio runs; otherwise a performance clock drives the
+      // visual guide alone. Runs are paused whenever the status changes, so one run
+      // never mixes the two time bases.
+      now: () => (this.ctx && this.status === 'running' ? this.ctx.currentTime : (performance.now() - this.fallbackStart) / 1000),
       visualNow: () => this.visualNow(),
     };
   }
@@ -120,7 +123,7 @@ export class AudioEngine {
   /** Context time of the sound now reaching the listener. The one place latency is compensated. */
   visualNow() {
     const c = this.ctx;
-    if (!c) return (performance.now() - this.fallbackStart) / 1000;
+    if (!c || this.status !== 'running') return (performance.now() - this.fallbackStart) / 1000;
     if (c.getOutputTimestamp) {
       const ts = c.getOutputTimestamp();
       if (ts.contextTime && ts.performanceTime) {

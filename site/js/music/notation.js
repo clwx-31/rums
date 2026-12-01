@@ -31,7 +31,7 @@ function head(/** @type {number} */ x, /** @type {number} */ y, /** @type {numbe
 function noteWidth(/** @type {WrittenEvent} */ ev) {
   return Math.max(24, 30 * Math.pow(ev.dur / 240, 0.55)) + (ev.dots ? 6 : 0) + (ev.technique !== 'stroke' && ev.value <= 4 ? 6 : 0);
 }
-function graceWidth(/** @type {WrittenEvent} */ ev) { return ev.grace ? (ev.grace.kind === 'drag' ? 26 : 17) : 0; }
+function graceWidth(/** @type {WrittenEvent} */ ev) { return ev.grace ? (ev.grace.kind === 'drag' ? 31 : 21) : 0; }
 
 /**
  * @param {WrittenPhrase} p
@@ -151,8 +151,8 @@ export function renderNotation(p, opt) {
       const first = g.events.find(k => evs[k].technique === 'roll');
       if (first == null) continue;
       const count = g.events.reduce((s, k) => s + (evs[k].rest ? 0 : evs[k].technique === 'roll' ? evs[k].dur / (evs[k].rollValue ? 3840 / evs[k].rollValue : 1) : 1), 0);
-      const gx = X[g.events[0]] - (evs[g.events[0]].accent ? 2 : 0);
-      out.push(`<text class="rcn" x="${f1(gx - 4)}" y="${Y - STEM - 9}">${count}</text>`);
+      // Over the first roll note, as PAS prints it (clear of accents on the neighbouring notes).
+      out.push(`<text class="rcn" x="${f1(X[first] - 4)}" y="${Y - STEM - 9}">${count}</text>`);
     }
   }
   const label = opt.label ? ` aria-label="${esc(opt.label)}"` : '';
@@ -169,15 +169,15 @@ function graceSvg(/** @type {WrittenEvent} */ ev, /** @type {number} */ x) {
   let s = '';
   const gy = Y - 1;
   if (gr.kind === 'flam') {
-    const gx = x - 14, gs = gx + 3.3;
+    const gx = x - 17, gs = gx + 3.3;
     s += `<g class="gr" data-glyph="${ev.id}g0">${head(gx, gy, 3.7, 2.7, 'hd g')}${line(gs, gy - 2, gs, gy - 25, 'gst')}`;
     s += `<path class="fl" d="M${f1(gs)} ${gy - 25}c1 4 6 5 5 10"/>${line(gs - 4.2, gy - 11, gs + 5, gy - 19, 'gsl')}`;
-    s += `<text class="lt g l${h}" x="${f1(gx)}" y="${Y + 33}">${h.toLowerCase()}</text></g>`;
+    s += `<text class="lt g l${h}" x="${f1(gx)}" y="${Y + 33}">${h}</text></g>`;
     s += `<path class="tie" d="M${f1(gx - 1)} ${Y + 4}Q${f1((gx + x) / 2)} ${Y + 11} ${f1(x - 4)} ${Y + 5}"/>`;
   } else {
-    const g1 = x - 23, g2 = x - 14, s1 = g1 + 3.3, s2 = g2 + 3.3;
-    s += `<g class="gr" data-glyph="${ev.id}g0">${head(g1, gy, 3.7, 2.7, 'hd g')}${line(s1, gy - 2, s1, gy - 24, 'gst')}<text class="lt g l${h}" x="${f1(g1)}" y="${Y + 33}">${h.toLowerCase()}</text></g>`;
-    s += `<g class="gr" data-glyph="${ev.id}g1">${head(g2, gy, 3.7, 2.7, 'hd g')}${line(s2, gy - 2, s2, gy - 24, 'gst')}<text class="lt g l${h}" x="${f1(g2 + 1)}" y="${Y + 33}">${h.toLowerCase()}</text></g>`;
+    const g1 = x - 28, g2 = x - 18, s1 = g1 + 3.3, s2 = g2 + 3.3;
+    s += `<g class="gr" data-glyph="${ev.id}g0">${head(g1, gy, 3.7, 2.7, 'hd g')}${line(s1, gy - 2, s1, gy - 24, 'gst')}<text class="lt g l${h}" x="${f1(g1)}" y="${Y + 33}">${h}</text></g>`;
+    s += `<g class="gr" data-glyph="${ev.id}g1">${head(g2, gy, 3.7, 2.7, 'hd g')}${line(s2, gy - 2, s2, gy - 24, 'gst')}<text class="lt g l${h}" x="${f1(g2 + 1)}" y="${Y + 33}">${h}</text></g>`;
     s += rect(s1 - 0.3, gy - 25, s2 - s1 + 0.6, 2.3) + rect(s1 - 0.3, gy - 21, s2 - s1 + 0.6, 2.3);
     s += `<path class="tie" d="M${f1(g1 - 1)} ${Y + 4}Q${f1((g1 + x) / 2)} ${Y + 12} ${f1(x - 4)} ${Y + 5}"/>`;
   }

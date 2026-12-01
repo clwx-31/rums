@@ -55,7 +55,8 @@
  * @property {number} [loopStart]
  * @property {number} [loopEnd]
  * @property {number} [startAt]
- * @property {boolean} [loop]
+ * @property {boolean} [loop]           false = one pass
+ * @property {number} [passes]          end after this many passes (default: forever when looping)
  * @property {number} [countInBars]
  * @property {ClickSettings} click
  * @property {boolean} [demo]            play track events (false = click only; visuals still run)
@@ -87,7 +88,8 @@ export class Plan {
     this.meter = spec.meter;
     const tr = spec.track;
     this.track = tr;
-    this.loop = tr ? spec.loop !== false : true;
+    this.passes = tr ? (spec.loop === false ? 1 : Math.max(1, spec.passes || Infinity)) : Infinity;
+    this.loop = this.passes > 1;
     this.loopStart = tr ? (spec.loopStart ?? 0) : 0;
     this.loopEnd = tr ? (spec.loopEnd ?? tr.length) : Infinity;
     this.segLen = this.loopEnd - this.loopStart;
@@ -99,7 +101,7 @@ export class Plan {
     this.bar0 = Math.floor(this.startAt / this.meter.barTicks) * this.meter.barTicks;
     /** events in the loop region, with the gap to the previous main stroke for grace spacing */
     this.segEvents = tr ? withGaps(tr.events.filter(e => e.tick >= this.loopStart && e.tick < this.loopEnd), this.loopStart, this.segLen, this.loop) : [];
-    this.endU = tr && !this.loop ? this.segLen - this.offset0 : Infinity;
+    this.endU = tr && Number.isFinite(this.passes) ? this.passes * this.segLen - this.offset0 : Infinity;
   }
 
   /** First u of the run (count-in start). */
@@ -181,7 +183,7 @@ export class Plan {
         const kFirst = Math.floor((this.offset0 + s) / this.segLen);
         const kLast = Math.floor((this.offset0 + u1 - 1) / this.segLen);
         for (let k = kFirst; k <= kLast; k++) {
-          if (!this.loop && k > 0) break;
+          if (k >= this.passes) break;
           const passU = k * this.segLen - this.offset0; // u of this pass's loopStart
           if (passU >= s && passU < u1 && passU >= 0) out.push({ u: passU, type: 'cycle', cycle: k });
           if (k === 0 && s === 0 && this.offset0 > 0 && u0 <= 0) out.push({ u: 0, type: 'cycle', cycle: 0 });

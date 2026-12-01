@@ -89,11 +89,12 @@ export function compile(phrase, lead = 'R') {
     }
   }
   // Same-hand runs of main strokes (doubles, triples) for teaching text and animation.
-  const mains = out.filter(s => s.level !== 'grace');
-  for (let i = 0; i < mains.length;) {
+  // A grace note from the other hand in between breaks the run: R (ll)R is two singles.
+  for (let i = 0; i < out.length;) {
+    if (out[i].level === 'grace') { i++; continue; }
     let j = i;
-    while (j + 1 < mains.length && mains[j + 1].hand === mains[i].hand) j++;
-    for (let k = i; k <= j; k++) { mains[k].run = j - i + 1; mains[k].runPos = k - i; }
+    while (j + 1 < out.length && out[j + 1].level !== 'grace' && out[j + 1].hand === out[i].hand) j++;
+    for (let k = i; k <= j; k++) { out[k].run = j - i + 1; out[k].runPos = k - i; }
     i = j + 1;
   }
   return { written, strokes: out, lead };

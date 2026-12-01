@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Rums</title>
+<meta name="description" content="This page does not exist in Rums.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light dark; --bg: #e8ecf0; --ink: #16212c; --muted: #4f5e6b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f161d; --ink: #e6edf3; --muted: #a3b1bd; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 4rem 16px; }
+  h1 { font-size: 2.6rem; margin: 0 0 1rem; text-transform: uppercase; }
+  p { color: var(--muted); }
+  a { color: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Not found</h1>
+  <p>There is no page at this address. Rums pages live behind a <code>#</code> in the address, for example <code>…/#/rudiments</code>.</p>
+  <p><a id="home" href="./">Go to the Rums home page</a></p>
+</main>
+<script>
+  // Point the link at the site root whatever path GitHub Pages served this from.
+  (function () { var p = location.pathname.split('/').filter(Boolean); var base = location.hostname.endsWith('github.io') && p.length ? '/' + p[0] + '/' : '/'; document.getElementById('home').href = base; })();
+</script>
+</body>
+</html>
